@@ -11,6 +11,7 @@ interface ArenaWorkspaceProps {
   isPredictionVerified: boolean;
   onTrackKeyPress: (key: string) => void;
   onIncrementRetries: () => void;
+  socraticStep?: 'active-recall' | 'prediction' | 'guidance' | 'trap' | 'mastered';
 }
 
 export default function ArenaWorkspace({
@@ -20,8 +21,12 @@ export default function ArenaWorkspace({
   isPredictionVerified,
   onTrackKeyPress,
   onIncrementRetries,
+  socraticStep = 'active-recall',
 }: ArenaWorkspaceProps) {
   const challenge = socraticChallenges[challengeId];
+
+  // Beginner friendly state
+  const [analogyMode, setAnalogyMode] = useState(false);
 
   // Coding state
   const [code, setCode] = useState(challenge.initialCode || '');
@@ -354,10 +359,82 @@ Gradient remains fully preserved (100.0000% propagation).
             Interactive Arena Sandbox
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-neutral-400">Target Arena:</span>
-          <span className="text-[11px] font-mono font-bold text-neon-emerald bg-neon-emerald/10 border border-neon-emerald/20 px-2 py-0.5 rounded">
-            {challenge.category}
+        <div className="flex items-center gap-3">
+          {/* Analogy Mode Switcher */}
+          <button
+            onClick={() => setAnalogyMode(prev => !prev)}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg border transition-all duration-200 cursor-pointer ${
+              analogyMode
+                ? 'bg-neon-amber/15 border-neon-amber text-neon-amber shadow-[0_0_8px_rgba(245,158,11,0.15)]'
+                : 'bg-neutral-900 border-neutral-800 text-neutral-500 hover:text-neutral-300'
+            }`}
+          >
+            <span>💡 ANALOGY MODE: {analogyMode ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono text-neutral-400">Target Arena:</span>
+            <span className="text-[11px] font-mono font-bold text-neon-emerald bg-neon-emerald/10 border border-neon-emerald/20 px-2 py-0.5 rounded">
+              {challenge.category}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Step Progress Tracker Ribbon */}
+      <div className="p-3 bg-neutral-950 border-b border-cyber-border flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs select-none">
+        <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none font-mono text-[10px] md:text-xs">
+          {[
+            { id: 'active-recall', label: '1. Recall Memory' },
+            { id: 'prediction', label: '2. Declare Predict' },
+            { id: 'guidance', label: '3. Sandbox Run' },
+            { id: 'trap', label: '4. Escape Trap' },
+          ].map((step, idx) => {
+            const stepIndex = ['active-recall', 'prediction', 'guidance', 'trap', 'mastered'].indexOf(socraticStep);
+            const targetIndex = ['active-recall', 'prediction', 'guidance', 'trap'].indexOf(step.id);
+            const isActive = socraticStep === step.id;
+            const isCompleted = stepIndex > targetIndex || socraticStep === 'mastered';
+
+            return (
+              <React.Fragment key={step.id}>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] border ${
+                    isActive
+                      ? 'bg-neon-emerald/15 border-neon-emerald text-neon-emerald animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.2)]'
+                      : isCompleted
+                      ? 'bg-neon-emerald border-neon-emerald text-neutral-950'
+                      : 'bg-neutral-900 border-neutral-800 text-neutral-600'
+                  }`}>
+                    {isCompleted ? '✓' : idx + 1}
+                  </span>
+                  <span className={
+                    isActive
+                      ? 'text-neon-emerald font-bold'
+                      : isCompleted
+                      ? 'text-neutral-300'
+                      : 'text-neutral-600'
+                  }>
+                    {step.label}
+                  </span>
+                </div>
+                {idx < 3 && <span className="text-neutral-800">➔</span>}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {/* Active Help Message */}
+        <div className="text-[10px] font-mono text-neon-emerald flex items-center gap-1.5 bg-neon-emerald/5 border border-neon-emerald/10 px-2 py-0.5 rounded">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-emerald opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-neon-emerald"></span>
+          </span>
+          <span>
+            {socraticStep === 'active-recall' && 'Explain the concepts in the sidebar chat first.'}
+            {socraticStep === 'prediction' && 'Predict the outcome in the sidebar to unlock compile.'}
+            {socraticStep === 'guidance' && 'Write dynamic variables and run sandbox test suites.'}
+            {socraticStep === 'trap' && 'Escaping: Spot the logical trap in the Socratic mentor.'}
+            {socraticStep === 'mastered' && 'Node fully mastered! Excellent understanding.'}
           </span>
         </div>
       </div>
@@ -383,6 +460,20 @@ Gradient remains fully preserved (100.0000% propagation).
         {/* --------------------- CODING ARENA --------------------- */}
         {challengeId === 'coding' && (
           <div className={`space-y-4 ${!isPredictionVerified ? 'opacity-40 pointer-events-none' : ''} transition-opacity duration-300`}>
+            {/* Analogy Helper Box */}
+            {analogyMode && (
+              <div className="p-4 bg-neon-amber/5 border border-neon-amber/20 rounded-xl space-y-1">
+                <span className="text-[10px] font-mono text-neon-amber font-bold uppercase tracking-widest block">
+                  💡 Dynamic Robber Analogy (DP Sliding Window)
+                </span>
+                <p className="text-xs text-neutral-300 leading-relaxed font-sans">
+                  🏠 **The House Robber**: Imagine you are walking down a street with a bag. You can't rob adjacent houses.
+                  At each house, you make a choice: Is it better to rob this house + whatever you collected 2 houses ago, or skip this house and keep what you got at the previous house?
+                  Instead of storing a giant array `[]` (which we block to prevent memory waste!), keep track of your progress using only two numbers: your last best scores. This keeps your memory footprint at a perfect $O(1)$!
+                </p>
+              </div>
+            )}
+
             {/* Custom Code Editor */}
             <div className="flex flex-col border border-cyber-border rounded-xl overflow-hidden bg-neutral-950">
               <div className="p-2 border-b border-cyber-border bg-neutral-900/60 flex items-center justify-between text-xs font-mono text-neutral-400">
@@ -444,6 +535,21 @@ Gradient remains fully preserved (100.0000% propagation).
         {/* --------------------- SYSTEM DESIGN --------------------- */}
         {challengeId === 'systemDesign' && (
           <div className={`space-y-4 ${!isPredictionVerified ? 'opacity-40 pointer-events-none' : ''} transition-opacity duration-300`}>
+            {/* Analogy Helper Box */}
+            {analogyMode && (
+              <div className="p-4 bg-neon-amber/5 border border-neon-amber/20 rounded-xl space-y-1">
+                <span className="text-[10px] font-mono text-neon-amber font-bold uppercase tracking-widest block">
+                  💡 Double Charging Analogy (Idempotency)
+                </span>
+                <p className="text-xs text-neutral-300 leading-relaxed font-sans">
+                  🎫 **The Concert Barcode**: If a customer hits 'Pay' and the network lags, their app might retry.
+                  Two cash machines process this duplicate request at the exact same millisecond. 
+                  - **SETNX Lock**: Acts like writing the ticket barcode in a central notebook. Machine B sees it's already written and suspends execution immediately.
+                  - **Unique SQL Key**: Acts like a unique seat ID in the SQL ledger. Even if the lock expires early, the database blocks two charges from having the same seat.
+                </p>
+              </div>
+            )}
+
             {/* System Visual Settings */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-neutral-950 border border-cyber-border rounded-xl space-y-3">
@@ -551,6 +657,20 @@ Gradient remains fully preserved (100.0000% propagation).
         {/* --------------------- MATHEMATICS --------------------- */}
         {challengeId === 'mathematics' && (
           <div className={`space-y-4 ${!isPredictionVerified ? 'opacity-40 pointer-events-none' : ''} transition-opacity duration-300`}>
+            {/* Analogy Helper Box */}
+            {analogyMode && (
+              <div className="p-4 bg-neon-amber/5 border border-neon-amber/20 rounded-xl space-y-1">
+                <span className="text-[10px] font-mono text-neon-amber font-bold uppercase tracking-widest block">
+                  💡 Vanishing Gradient Analogy
+                </span>
+                <p className="text-xs text-neutral-300 leading-relaxed font-sans">
+                  📢 **The Whisper Game**: Imagine a line of 10 people. The person at the end tries to whisper a secret message back to the first person. 
+                  If each person passes the message at only 25% volume (the Sigmoid derivative limit), by the time it reaches the front, the sound is completely gone! 
+                  This is the **Vanishing Gradient**. Switch to **ReLU** (which acts like a megaphone, passing positive signals at 100% volume) or keep layer depth low to keep learning active!
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Math settings */}
               <div className="p-4 bg-neutral-950 border border-cyber-border rounded-xl space-y-4">
@@ -628,9 +748,15 @@ Gradient remains fully preserved (100.0000% propagation).
                   </button>
                 </div>
                 <div className="text-[10px] text-neutral-500 font-mono italic leading-relaxed">
-                  {activation === 'sigmoid'
-                    ? "Sigmoid caps outputs [0,1], yielding max derivative d/dx = 0.25 at x=0."
-                    : "ReLU outputs x for x>0, and 0 for x<0. Max derivative d/dx = 1.0."}
+                  {analogyMode ? (
+                    activation === 'sigmoid'
+                      ? "💡 Whisper Game: Sigmoid cap means each person passes the message at 25% volume. Over depth, it vanishes!"
+                      : "💡 Megaphone: ReLU passes the positive signal at 100% volume, keeping the gradients alive down the line."
+                  ) : (
+                    activation === 'sigmoid'
+                      ? "Sigmoid caps outputs [0,1], yielding max derivative d/dx = 0.25 at x=0."
+                      : "ReLU outputs x for x>0, and 0 for x<0. Max derivative d/dx = 1.0."
+                  )}
                 </div>
               </div>
             </div>
@@ -671,7 +797,15 @@ Gradient remains fully preserved (100.0000% propagation).
                   🔍 Attack Vector: Wallet TOCTOU
                 </h3>
                 <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                  The API verifies the user balance is sufficient, but delays writing the new balance until after external payout triggers. Attackers exploit this delay to launch concurrent requests, bypassing checks to withdraw double.
+                  {analogyMode ? (
+                    <span>
+                      🏪 **The Multi-Cashier Bug**: Imagine you have a $100 balance. You bring two cashiers to your account. Both check: "Does Mannu have $100?" At the exact same millisecond, both see you have $100, say "Yes!" and hand you the money. By the time they write down the new balance, you got $200! Database SELECT FOR UPDATE locks force Cashier B to wait outside until Cashier A is fully completed.
+                    </span>
+                  ) : (
+                    <span>
+                      The API verifies the user balance is sufficient, but delays writing the new balance until after external payout triggers. Attackers exploit this delay to launch concurrent requests, bypassing checks to withdraw double.
+                    </span>
+                  )}
                 </p>
               </div>
 

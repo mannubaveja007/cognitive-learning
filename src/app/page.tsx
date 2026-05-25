@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cpu, Network, BarChart3, Trophy, Play, CheckCircle, ShieldAlert, Sparkles } from 'lucide-react';
+import { Cpu, Network, BarChart3, Trophy, Play, CheckCircle, ShieldAlert, Sparkles, HelpCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 import { useCognitiveSignals } from '../hooks/useCognitiveSignals';
@@ -19,6 +19,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<'arena' | 'graph' | 'analytics' | 'gamification'>('arena');
   const [challengeId, setChallengeId] = useState<string>('coding');
   const [session, setSession] = useState<SocraticSession | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(true);
   
   // Gamification tracking states
   const [masteredList, setMasteredList] = useState<string[]>([]);
@@ -141,6 +142,14 @@ export default function Home() {
 
         {/* Global telemetry ribbon */}
         <div className="flex items-center gap-6">
+          {/* Onboarding Trigger Button */}
+          <button
+            onClick={() => setShowOnboarding(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1 bg-neutral-900 border border-neutral-800 hover:border-neon-emerald/30 hover:text-neon-emerald rounded-lg text-xs font-mono text-neutral-400 cursor-pointer transition-colors"
+          >
+            <HelpCircle className="w-3.5 h-3.5" /> HOW TO LEARN
+          </button>
+
           {/* Elo Progress */}
           <div className="flex flex-col items-end font-mono">
             <span className="text-[8px] text-neutral-500 uppercase">COGNITIVE ELO</span>
@@ -242,6 +251,7 @@ export default function Home() {
                   isPredictionVerified={session.predictionVerified}
                   onTrackKeyPress={trackKeyPress}
                   onIncrementRetries={incrementRetries}
+                  socraticStep={session.currentStep}
                 />
               )}
 
@@ -302,6 +312,111 @@ export default function Home() {
         </aside>
 
       </div>
+
+      {/* Socratic Onboarding Guide Overlay */}
+      <AnimatePresence>
+        {showOnboarding && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 10 }}
+              className="max-w-2xl w-full bg-neutral-950 border border-cyber-border rounded-2xl overflow-hidden shadow-2xl relative"
+            >
+              {/* Header */}
+              <div className="p-6 border-b border-cyber-border bg-neutral-900/40 flex items-center gap-3">
+                <div className="p-2 bg-neon-emerald/15 border border-neon-emerald/30 rounded-xl text-neon-emerald">
+                  <Cpu className="w-6 h-6 animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-mono font-black text-neutral-100 uppercase tracking-wider">
+                    Welcome to Socrates AI
+                  </h2>
+                  <p className="text-xs font-mono text-neon-emerald uppercase tracking-widest mt-0.5 animate-pulse">
+                    The Neuro-Adaptive Mind Trainer
+                  </p>
+                </div>
+              </div>
+
+              {/* Body content */}
+              <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto font-sans">
+                <p className="text-sm text-neutral-300 leading-relaxed">
+                  Hi Learner! Socrates AI is built to do something standard platforms avoid: **preserves productive struggle**. 
+                  Instead of copying code or reading pre-written answers, this operating system trains you to think, predict, fail, and construct genuine understanding.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="p-4 bg-neutral-900/60 border border-neutral-900 rounded-xl space-y-1">
+                    <span className="text-[10px] font-mono text-neon-emerald font-bold uppercase tracking-widest block">
+                      Step 1: Active Recall
+                    </span>
+                    <h4 className="text-xs font-mono font-bold text-neutral-200">Reconstruct From Memory</h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed font-sans">
+                      The Socratic Mentor asks you to explain the core concepts in your own words *before* exposing standard templates.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-neutral-900/60 border border-neutral-900 rounded-xl space-y-1">
+                    <span className="text-[10px] font-mono text-neon-emerald font-bold uppercase tracking-widest block">
+                      Step 2: Prediction
+                    </span>
+                    <h4 className="text-xs font-mono font-bold text-neutral-200">Declare a Hypothesis</h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed font-sans">
+                      You must predict the output of an algorithm or transaction thread *before* testing it. Error feedback forces synapse growth!
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-neutral-900/60 border border-neutral-900 rounded-xl space-y-1">
+                    <span className="text-[10px] font-mono text-neon-emerald font-bold uppercase tracking-widest block">
+                      Step 3: Sandbox Debugging
+                    </span>
+                    <h4 className="text-xs font-mono font-bold text-neutral-200">Write Space-Free Solutions</h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed font-sans">
+                      Work in interactive code sandboxes or systems simulators. Simple arrays are blocked to force optimal O(1) sliding window variables.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-neutral-900/60 border border-neutral-900 rounded-xl space-y-1">
+                    <span className="text-[10px] font-mono text-neon-emerald font-bold uppercase tracking-widest block">
+                      Step 4: Mastery Trap
+                    </span>
+                    <h4 className="text-xs font-mono font-bold text-neutral-200">Escape Mental Pitfalls</h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed font-sans">
+                      Passing sandbox tests triggers a final mental check. Escape the fake understanding trap to officially master the node!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-neon-amber/5 border border-neon-amber/15 rounded-xl flex gap-3 text-xs leading-relaxed text-neutral-400 mt-2">
+                  <ShieldAlert className="w-5.5 h-5.5 text-neon-amber shrink-0 mt-0.5 animate-bounce" />
+                  <div>
+                    <strong className="text-neutral-200 block font-mono uppercase tracking-wider text-[10px] mb-0.5">
+                      Scientific Telemetry: Struggle is learning!
+                    </strong>
+                    Our sensors monitor your writing pauses, backspace deletion rates, and retries to calculate a **Learning Signal Score**. Pause to think; optimal struggle builds deep long-term retention.
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="p-6 border-t border-cyber-border bg-neutral-900/40 flex justify-end">
+                <button
+                  onClick={() => setShowOnboarding(false)}
+                  className="px-6 py-2.5 bg-neon-emerald hover:bg-emerald-600 active:scale-95 text-neutral-950 font-mono font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                >
+                  Engage Mind Training
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

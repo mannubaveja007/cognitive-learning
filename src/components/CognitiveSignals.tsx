@@ -96,9 +96,15 @@ export default function CognitiveSignals({
             </div>
           </div>
 
-          <span className="text-xs font-mono font-bold text-neutral-300 mt-4 uppercase tracking-wider">
-            Learning Signal Score (LSS)
-          </span>
+          <div className="relative group cursor-help flex flex-col items-center">
+            <span className="text-xs font-mono font-bold text-neutral-300 mt-4 uppercase tracking-wider flex items-center gap-1.5 hover:text-neon-emerald transition-colors">
+              Learning Signal Score (LSS) <span className="text-[10px] text-neutral-500 font-normal">(?)</span>
+            </span>
+            {/* Hover Tooltip card */}
+            <div className="absolute bottom-full mb-2 hidden group-hover:block w-64 p-3 bg-neutral-900 border border-cyber-border rounded-xl text-[10px] font-sans text-neutral-300 shadow-2xl leading-relaxed z-50 text-center">
+              🧠 **Learning Signal Score**: A real-time metric tracking active struggle. High scores (75%+) represent active thinking, prediction, and refactoring efforts, indicating high memory consolidation.
+            </div>
+          </div>
           <span className="text-[10px] font-mono text-neutral-500 mt-0.5">
             Plasticity Index: {learningSignalScore > 65 ? 'EXCELLENT' : 'NOMINAL'}
           </span>
@@ -114,12 +120,18 @@ export default function CognitiveSignals({
         </div>
 
         {/* Telemetric Grid */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 select-none">
           {/* Pausing Hesitation */}
-          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5">
+          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5 relative group cursor-help">
             <div className="flex items-center justify-between text-neutral-500 text-[10px] font-mono uppercase">
-              <span>Thinking Pauses</span>
+              <span className="flex items-center gap-1 hover:text-neutral-300 transition-colors">
+                Thinking Pauses <span className="text-[9px] text-neutral-600 font-normal">(?)</span>
+              </span>
               <Clock className="w-3.5 h-3.5" />
+            </div>
+            {/* Tooltip */}
+            <div className="absolute bottom-full mb-2 hidden group-hover:block w-48 p-2.5 bg-neutral-900 border border-cyber-border rounded-lg text-[10px] font-sans text-neutral-300 shadow-2xl leading-relaxed z-50">
+              ⏱️ **Thinking Pauses**: Time spent pausing to analyze code or formulate hypotheses instead of copying. Active pausing triggers retention!
             </div>
             <div className="text-base font-mono font-extrabold text-neutral-200">
               {hesitationSec}s
@@ -130,10 +142,16 @@ export default function CognitiveSignals({
           </div>
 
           {/* Refactoring Friction */}
-          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5">
+          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5 relative group cursor-help">
             <div className="flex items-center justify-between text-neutral-500 text-[10px] font-mono uppercase">
-              <span>Backspace Rate</span>
+              <span className="flex items-center gap-1 hover:text-neutral-300 transition-colors">
+                Backspace Rate <span className="text-[9px] text-neutral-600 font-normal">(?)</span>
+              </span>
               <ShieldAlert className="w-3.5 h-3.5 text-neon-amber" />
+            </div>
+            {/* Tooltip */}
+            <div className="absolute bottom-full mb-2 hidden group-hover:block w-48 p-2.5 bg-neutral-900 border border-cyber-border rounded-lg text-[10px] font-sans text-neutral-300 shadow-2xl leading-relaxed z-50">
+              ✏️ **Backspace Rate**: Percentage of refactoring deletions. High backspacing indicates active problem-solving and logic checks.
             </div>
             <div className="text-base font-mono font-extrabold text-neutral-200">
               {backspaceRatio.toFixed(1)}%
@@ -144,10 +162,16 @@ export default function CognitiveSignals({
           </div>
 
           {/* Compilation Retries */}
-          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5">
+          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5 relative group cursor-help">
             <div className="flex items-center justify-between text-neutral-500 text-[10px] font-mono uppercase">
-              <span>Run Retries</span>
+              <span className="flex items-center gap-1 hover:text-neutral-300 transition-colors">
+                Run Retries <span className="text-[9px] text-neutral-600 font-normal">(?)</span>
+              </span>
               <RefreshCcw className="w-3.5 h-3.5 text-neon-emerald" />
+            </div>
+            {/* Tooltip */}
+            <div className="absolute bottom-full mb-2 hidden group-hover:block w-48 p-2.5 bg-neutral-900 border border-cyber-border rounded-lg text-[10px] font-sans text-neutral-300 shadow-2xl leading-relaxed z-50">
+              🔄 **Run Retries**: Number of sandbox executions. High trials reflect trial-and-error corrections which build mental schemas.
             </div>
             <div className="text-base font-mono font-extrabold text-neutral-200">
               {retriesCount}
@@ -158,16 +182,22 @@ export default function CognitiveSignals({
           </div>
 
           {/* Prediction accuracy */}
-          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5">
+          <div className="p-3 bg-neutral-950/60 border border-cyber-border rounded-xl space-y-1.5 relative group cursor-help">
             <div className="flex items-center justify-between text-neutral-500 text-[10px] font-mono uppercase">
-              <span>Hypothesis Accuracy</span>
+              <span className="flex items-center gap-1 hover:text-neutral-300 transition-colors">
+                Hypothesis <span className="text-[9px] text-neutral-600 font-normal">(?)</span>
+              </span>
               <CheckCircle className="w-3.5 h-3.5 text-neon-emerald" />
+            </div>
+            {/* Tooltip */}
+            <div className="absolute bottom-full mb-2 hidden group-hover:block w-48 p-2.5 bg-neutral-900 border border-cyber-border rounded-lg text-[10px] font-sans text-neutral-300 shadow-2xl leading-relaxed z-50">
+              🎯 **Hypothesis Accuracy**: Stated prediction success. Hypothesizing outcomes before checking trains predictive intelligence.
             </div>
             <div className="text-base font-mono font-extrabold text-neutral-200">
               {predictionCount > 0 ? `${Math.round(predictionAccuracy)}%` : '0%'}
             </div>
             <div className="text-[9px] font-mono text-neutral-500">
-              {predictionCorrectCount}/{predictionCount} correctly predicted
+              {predictionCorrectCount}/{predictionCount} predicted
             </div>
           </div>
         </div>
